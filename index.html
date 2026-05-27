@@ -1,0 +1,1423 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScoreClear - 악보 저작권 클리어런스</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --panel-soft: #f9fafb;
+      --text: #151922;
+      --muted: #667085;
+      --line: #e4e7ec;
+      --line-strong: #d0d5dd;
+      --primary: #176b87;
+      --primary-dark: #0f5168;
+      --mint: #3aa981;
+      --amber: #d98c10;
+      --red: #cf3e36;
+      --blue: #3267c9;
+      --shadow: 0 18px 48px rgba(16, 24, 40, 0.08);
+      --radius: 8px;
+      --radius-sm: 6px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Roboto, Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 22px 18px;
+      background: #101820;
+      color: #fff;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 4px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius);
+      background: #f1c75b;
+      color: #101820;
+      font-weight: 900;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 3px;
+      color: #aab3bf;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .side-section {
+      margin-top: 18px;
+    }
+
+    .side-title {
+      margin: 0 0 8px;
+      color: #aab3bf;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .project-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .project-item {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-sm);
+      color: #e9edf2;
+      background: rgba(255, 255, 255, 0.05);
+      text-align: left;
+    }
+
+    .project-item.active {
+      border-color: rgba(241, 199, 91, 0.65);
+      background: rgba(241, 199, 91, 0.14);
+      color: #fff;
+    }
+
+    .project-item strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    .project-item span {
+      display: block;
+      margin-top: 2px;
+      color: #aab3bf;
+      font-size: 12px;
+    }
+
+    .side-note {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cdd5df;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .main {
+      min-width: 0;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: clamp(25px, 4vw, 38px);
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--text);
+      font-weight: 750;
+      font-size: 13px;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn.primary {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn.primary:hover { background: var(--primary-dark); }
+
+    .btn.danger {
+      border-color: #f2c1bd;
+      color: #b42318;
+      background: #fff7f6;
+    }
+
+    .btn.icon {
+      width: 38px;
+      padding: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-header h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    .panel-header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      color: #344054;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 38px;
+      padding: 9px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      outline: none;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(23, 107, 135, 0.14);
+    }
+
+    .toggle-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      grid-column: 1 / -1;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: #344054;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .toggle input {
+      width: 16px;
+      min-height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .song-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .song-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .song-card.active {
+      border-color: rgba(23, 107, 135, 0.55);
+      box-shadow: 0 0 0 3px rgba(23, 107, 135, 0.1);
+    }
+
+    .song-card button {
+      text-align: left;
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+
+    .song-title {
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 15px;
+      font-weight: 850;
+    }
+
+    .song-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 23px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eef2f6;
+      color: #475467;
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .chip.risk-1 { background: #e9f7ef; color: #17623a; }
+    .chip.risk-2 { background: #edf8f6; color: #12635b; }
+    .chip.risk-3 { background: #fff4db; color: #8a5700; }
+    .chip.risk-4 { background: #ffe9df; color: #a84412; }
+    .chip.risk-5 { background: #ffe6e6; color: #b42318; }
+    .chip.status { background: #eaf0ff; color: #254fa4; }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 190px;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+      background: var(--panel-soft);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 22px;
+    }
+
+    .result-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 14px;
+    }
+
+    .result-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .result-box h4 {
+      margin: 0;
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel-soft);
+      font-size: 14px;
+    }
+
+    .result-content {
+      padding: 13px;
+      color: #344054;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .doc-list {
+      display: grid;
+      gap: 7px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .doc-list li {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: #f4f7fb;
+      font-weight: 700;
+    }
+
+    .notice {
+      margin-top: 14px;
+      padding: 12px 13px;
+      border-left: 4px solid var(--amber);
+      border-radius: var(--radius-sm);
+      background: #fff8e8;
+      color: #5f4305;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .draft {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      min-height: 180px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #101820;
+      color: #edf2f7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      min-width: 850px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: #475467;
+      background: var(--panel-soft);
+      font-size: 12px;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      max-width: min(360px, calc(100vw - 32px));
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: #101820;
+      color: #fff;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 10;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1120px) {
+      .grid,
+      .result-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+
+      .main {
+        padding: 18px 14px;
+      }
+
+      .topbar {
+        display: grid;
+      }
+
+      .actions {
+        justify-content: stretch;
+      }
+
+      .actions .btn {
+        flex: 1 1 145px;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .form-grid,
+      .toggle-row,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .song-card {
+        grid-template-columns: 1fr;
+      }
+
+      .btn.icon {
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">SC</div>
+        <div>
+          <h1>ScoreClear</h1>
+          <span>악보 저작권 클리어런스 MVP</span>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <p class="side-title">프로젝트</p>
+        <div class="project-list" id="projectList"></div>
+      </div>
+
+      <div class="side-note">
+        모든 결과는 법적 확정 판단이 아니라 실무 검토 보조자료입니다. 서명, 인감, 신분증, 위임장은 사용자가 직접 확인하고 처리해야 합니다.
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">CLEARANCE WORKSPACE</p>
+          <h2 id="projectTitle">악보 저작권 검토</h2>
+          <p class="subtitle">곡별 이용 조건을 입력하면 위험등급, 관리단체, 필요 서류, 문의 메일, 검토용 초안을 자동 생성합니다.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="newProjectBtn" type="button">＋ 새 프로젝트</button>
+          <button class="btn" id="seedBtn" type="button">샘플 불러오기</button>
+          <button class="btn primary" id="downloadBtn" type="button">검토용 초안 다운로드</button>
+        </div>
+      </header>
+
+      <section class="summary-grid" aria-label="프로젝트 요약">
+        <div class="metric"><span>수록곡</span><strong id="metricSongs">0</strong></div>
+        <div class="metric"><span>고위험 곡</span><strong id="metricHighRisk">0</strong></div>
+        <div class="metric"><span>확인 필요</span><strong id="metricReview">0</strong></div>
+        <div class="metric"><span>생성 서류</span><strong id="metricDocs">0</strong></div>
+      </section>
+
+      <section class="grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>곡 입력</h3>
+              <p>저장 시 권리관리표에 반영됩니다.</p>
+            </div>
+            <button class="btn icon" id="clearFormBtn" type="button" title="입력 초기화">↺</button>
+          </div>
+          <div class="panel-body">
+            <form id="songForm" class="form-grid">
+              <input type="hidden" id="songId">
+              <div class="field full">
+                <label for="title">곡목</label>
+                <input id="title" placeholder="예: 봄나들이" required>
+              </div>
+              <div class="field">
+                <label for="medium">사용매체</label>
+                <select id="medium">
+                  <option>종이책</option>
+                  <option>PDF</option>
+                  <option>전자책</option>
+                  <option>영상강의</option>
+                  <option>QR음원</option>
+                  <option>공연</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="instrument">악기</label>
+                <select id="instrument">
+                  <option>가야금</option>
+                  <option>피아노</option>
+                  <option>기타</option>
+                </select>
+              </div>
+              <div class="toggle-row">
+                <label class="toggle"><input id="isArranged" type="checkbox"> 편곡 여부</label>
+                <label class="toggle"><input id="hasLyrics" type="checkbox"> 가사 수록</label>
+                <label class="toggle"><input id="isCommercial" type="checkbox"> 판매 여부</label>
+              </div>
+              <div class="field">
+                <label for="region">배포지역</label>
+                <input id="region" value="대한민국">
+              </div>
+              <div class="field">
+                <label for="quantity">제작수량</label>
+                <input id="quantity" type="number" min="0" value="500">
+              </div>
+              <div class="field">
+                <label for="price">판매가</label>
+                <input id="price" type="number" min="0" value="15000">
+              </div>
+              <div class="field">
+                <label for="totalSongs">총수록곡수</label>
+                <input id="totalSongs" type="number" min="1" value="20">
+              </div>
+              <div class="field">
+                <label for="totalPages">전체지면수</label>
+                <input id="totalPages" type="number" min="0" value="120">
+              </div>
+              <div class="field">
+                <label for="musicPages">음악지면수</label>
+                <input id="musicPages" type="number" min="0" value="80">
+              </div>
+              <div class="field">
+                <label for="organization">관리단체</label>
+                <select id="organization">
+                  <option value="auto">자동 분류</option>
+                  <option>KOMCA</option>
+                  <option>KOSCAP</option>
+                  <option>공유저작물 추정</option>
+                  <option>해외 퍼블리셔 확인 필요</option>
+                  <option>곡 특정 필요</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="status">상태값</label>
+                <select id="status">
+                  <option>초안</option>
+                  <option>확인 필요</option>
+                  <option>문의 준비</option>
+                  <option>문의 완료</option>
+                  <option>승인 대기</option>
+                  <option>완료</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="notes">메모</label>
+                <textarea id="notes" placeholder="권리자, 출처, 확인 이력 등을 기록하세요."></textarea>
+              </div>
+              <div class="field full">
+                <button class="btn primary" type="submit">곡별 권리관리표 저장</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>권리관리표</h3>
+              <p>선택한 곡의 자동 검토 결과를 확인합니다.</p>
+            </div>
+            <button class="btn danger" id="deleteSongBtn" type="button">선택 삭제</button>
+          </div>
+          <div class="panel-body">
+            <div id="songList" class="song-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:18px;">
+        <div class="panel-header">
+          <div>
+            <h3>자동 생성 결과</h3>
+            <p>결과 복사 및 검토용 초안 다운로드에 포함됩니다.</p>
+          </div>
+          <button class="btn" id="copyBtn" type="button">결과 복사</button>
+        </div>
+        <div class="panel-body">
+          <div id="resultArea"></div>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:18px;">
+        <div class="panel-header">
+          <div>
+            <h3>전체 권리관리표</h3>
+            <p>localStorage에 자동 저장됩니다.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>곡목</th>
+                  <th>사용방식</th>
+                  <th>관리단체</th>
+                  <th>위험등급</th>
+                  <th>필요 서류</th>
+                  <th>상태</th>
+                </tr>
+              </thead>
+              <tbody id="rightsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "scoreclear.projects.v1";
+
+    const sampleSongs = [
+      { title: "학교 종", organization: "KOSCAP", risk: 4, medium: "종이책", instrument: "피아노", isArranged: false, hasLyrics: true, isCommercial: true },
+      { title: "봄나들이", organization: "KOMCA", risk: 4, medium: "PDF", instrument: "가야금", isArranged: true, hasLyrics: true, isCommercial: true },
+      { title: "나비야", organization: "공유저작물 추정", risk: 2, medium: "전자책", instrument: "기타", isArranged: true, hasLyrics: false, isCommercial: false },
+      { title: "도라지", organization: "공유저작물 추정", risk: 1, medium: "공연", instrument: "가야금", isArranged: false, hasLyrics: true, isCommercial: false },
+      { title: "인생의 회전목마", organization: "해외 퍼블리셔 확인 필요", risk: 5, medium: "영상강의", instrument: "피아노", isArranged: true, hasLyrics: false, isCommercial: true }
+    ];
+
+    let state = loadState();
+    let activeProjectId = state.activeProjectId;
+    let selectedSongId = getActiveProject().songs[0]?.id || null;
+
+    const el = {
+      projectList: document.getElementById("projectList"),
+      projectTitle: document.getElementById("projectTitle"),
+      songList: document.getElementById("songList"),
+      rightsTable: document.getElementById("rightsTable"),
+      resultArea: document.getElementById("resultArea"),
+      form: document.getElementById("songForm"),
+      toast: document.getElementById("toast"),
+      metricSongs: document.getElementById("metricSongs"),
+      metricHighRisk: document.getElementById("metricHighRisk"),
+      metricReview: document.getElementById("metricReview"),
+      metricDocs: document.getElementById("metricDocs")
+    };
+
+    function createId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+    }
+
+    function defaultSong(overrides = {}) {
+      return {
+        id: createId("song"),
+        title: "",
+        medium: "종이책",
+        instrument: "가야금",
+        isArranged: false,
+        hasLyrics: false,
+        isCommercial: false,
+        region: "대한민국",
+        quantity: 500,
+        price: 15000,
+        totalSongs: 20,
+        totalPages: 120,
+        musicPages: 80,
+        organization: "auto",
+        status: "초안",
+        notes: "",
+        createdAt: new Date().toISOString(),
+        ...overrides
+      };
+    }
+
+    function createProject(name = "새 클리어런스 프로젝트", songs = []) {
+      return {
+        id: createId("project"),
+        name,
+        createdAt: new Date().toISOString(),
+        songs
+      };
+    }
+
+    function loadState() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (stored?.projects?.length) return stored;
+      } catch (error) {
+        console.warn("저장 데이터 파싱 실패", error);
+      }
+
+      const project = createProject("가야금 교재 출판 검토", makeSampleSongs());
+      return { activeProjectId: project.id, projects: [project] };
+    }
+
+    function saveState() {
+      state.activeProjectId = activeProjectId;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getActiveProject() {
+      return state.projects.find(project => project.id === activeProjectId) || state.projects[0];
+    }
+
+    function makeSampleSongs() {
+      return sampleSongs.map((song, index) => defaultSong({
+        ...song,
+        id: createId("song"),
+        region: song.organization.includes("해외") ? "대한민국 및 온라인" : "대한민국",
+        quantity: [1000, 500, 300, 200, 800][index],
+        price: [18000, 15000, 12000, 0, 22000][index],
+        totalSongs: 20,
+        totalPages: 120,
+        musicPages: 80,
+        status: song.risk >= 5 ? "확인 필요" : "초안",
+        notes: "샘플 데이터"
+      }));
+    }
+
+    function normalizeTitle(title) {
+      return title.replace(/\s+/g, "").toLowerCase();
+    }
+
+    function classifySong(song) {
+      const title = normalizeTitle(song.title || "");
+      const known = sampleSongs.find(item => normalizeTitle(item.title) === title);
+      let organization = song.organization && song.organization !== "auto" ? song.organization : "곡 특정 필요";
+      let risk = 3;
+      const reasons = [];
+
+      if (known && (!song.organization || song.organization === "auto")) {
+        organization = known.organization;
+        risk = known.risk;
+        reasons.push("샘플 기준 매칭");
+      }
+
+      const highRiskWords = ["ost", "k-pop", "kpop", "케이팝", "뮤지컬", "영화", "드라마", "애니", "인생의회전목마"];
+      const traditionalWords = ["전래", "민요", "도라지", "아리랑", "나비야"];
+      const foreignWords = ["disney", "ghibli", "j-pop", "팝송", "해외"];
+
+      if (!known) {
+        if (highRiskWords.some(word => title.includes(word)) || foreignWords.some(word => title.includes(word))) {
+          organization = "해외 퍼블리셔 확인 필요";
+          risk = 5;
+          reasons.push("해외곡·OST·K-POP·뮤지컬·영화음악 가능성");
+        } else if (traditionalWords.some(word => title.includes(word))) {
+          organization = "공유저작물 추정";
+          risk = title.includes("도라지") || title.includes("민요") ? 1 : 2;
+          reasons.push("전래민요 또는 공유저작물 가능성");
+        } else if (song.organization === "KOMCA" || song.organization === "KOSCAP") {
+          organization = song.organization;
+          risk = 4;
+          reasons.push("국내 창작곡 권리자 확인 필요");
+        } else {
+          risk = 3;
+          reasons.push("곡명 또는 권리정보 추가 확인 필요");
+        }
+      }
+
+      if (song.organization && song.organization !== "auto") {
+        organization = song.organization;
+        if (organization === "해외 퍼블리셔 확인 필요") risk = Math.max(risk, 5);
+        if (organization === "KOMCA" || organization === "KOSCAP") risk = Math.max(risk, 4);
+        if (organization === "공유저작물 추정") risk = Math.min(risk, song.isArranged || song.hasLyrics ? 2 : 1);
+      }
+
+      if ((song.isArranged || song.hasLyrics) && risk < 5) {
+        risk = Math.max(risk, organization === "공유저작물 추정" ? 2 : risk);
+        reasons.push("가사·번안·편곡 확인 필요");
+      }
+
+      if (song.medium === "영상강의" || song.medium === "QR음원" || song.medium === "공연") {
+        reasons.push(`${song.medium} 이용 조건 별도 확인 필요`);
+      }
+
+      return {
+        organization,
+        risk,
+        riskLabel: getRiskLabel(risk),
+        reasons: [...new Set(reasons)]
+      };
+    }
+
+    function getRiskLabel(risk) {
+      return {
+        1: "1단계: 전래민요·공유저작물 가능성 높음",
+        2: "2단계: 원곡은 저위험이나 가사·번안·편곡 확인 필요",
+        3: "3단계: 곡명 불명확, 추가 확인 필요",
+        4: "4단계: 국내 창작곡, 권리자 확인 필요",
+        5: "5단계: 해외곡·OST·K-POP·뮤지컬·영화음악 등 고위험"
+      }[risk] || "3단계: 곡명 불명확, 추가 확인 필요";
+    }
+
+    function selectDocuments(song, classification) {
+      const docs = [];
+      const org = classification.organization;
+      const isAdditional = Number(song.quantity) > 1000 || /추가|증쇄|재판/.test(song.notes || "");
+
+      if (org === "KOMCA") {
+        if (isAdditional) docs.push("복제출판 추가 사용 신청서");
+        docs.push("이용허락신청서", "서약서");
+        if (song.isArranged) docs.push("저작인격권 동의서");
+        if (song.isArranged && /등록|편곡물/.test(song.notes || "")) docs.push("개작동의서");
+      } else if (org === "KOSCAP") {
+        if (isAdditional) docs.push("출판물 추가 사용 신청서");
+        docs.push("출판사용신청서");
+        if (song.isArranged) docs.push("개작동의서");
+      } else if (org === "공유저작물 추정") {
+        docs.push("출처 확인 기록서");
+      } else if (org === "해외 퍼블리셔 확인 필요") {
+        docs.push("해외 퍼블리셔 문의 메일");
+      } else {
+        docs.push("곡 특정 확인 기록서", "권리자 확인 요청 메모");
+      }
+
+      if (song.medium === "QR음원") docs.push("음원 이용 범위 확인서");
+      if (song.medium === "영상강의") docs.push("영상 이용 범위 확인서");
+      if (song.medium === "공연") docs.push("공연 이용 조건 확인서");
+      return [...new Set(docs)];
+    }
+
+    function createDraft(song, classification, docs) {
+      const flags = [
+        song.isArranged ? "편곡 있음" : "원곡 사용",
+        song.hasLyrics ? "가사 수록" : "가사 미수록",
+        song.isCommercial ? "판매 있음" : "비매품 또는 무상 배포"
+      ].join(", ");
+
+      return `[검토용 초안] ScoreClear 악보 저작권 클리어런스
+
+곡목: ${song.title || "곡목 미입력"}
+사용매체: ${song.medium}
+악기: ${song.instrument}
+이용조건: ${flags}
+배포지역: ${song.region || "확인 필요"}
+제작수량: ${formatNumber(song.quantity)}부
+판매가: ${formatNumber(song.price)}원
+총수록곡수: ${formatNumber(song.totalSongs)}곡
+전체지면수: ${formatNumber(song.totalPages)}쪽
+음악지면수: ${formatNumber(song.musicPages)}쪽
+
+관리단체 분류: ${classification.organization}
+위험등급: ${classification.riskLabel}
+분류 근거: ${classification.reasons.length ? classification.reasons.join(", ") : "입력값 기준 자동 분류"}
+
+필요 서류:
+${docs.map(doc => `- ${doc}`).join("\n")}
+
+진행 상태: ${song.status}
+메모: ${song.notes || "없음"}
+
+면책문구:
+본 문서는 법적 확정 판단이 아니라 실무 검토 보조자료입니다. 공유저작물 여부는 단정하지 않으며, 공유저작물 가능성 또는 확인 필요로만 표시합니다. 서명, 인감, 신분증, 위임장은 사용자가 직접 확인하고 처리해야 합니다.`;
+    }
+
+    function createEmail(song, classification, docs) {
+      const target = classification.organization === "KOMCA" ? "KOMCA 담당자" :
+        classification.organization === "KOSCAP" ? "KOSCAP 담당자" :
+        classification.organization === "해외 퍼블리셔 확인 필요" ? "Rights / Licensing Team" : "권리자 또는 담당자";
+
+      return `[검토용 문의 메일 초안]
+수신: ${target}
+제목: 악보 출판/이용 허락 가능 여부 문의 - ${song.title || "곡목 확인 필요"}
+
+안녕하세요.
+아래 곡의 악보 이용 가능 여부와 필요 절차를 확인하고자 문의드립니다.
+
+1. 곡목: ${song.title || "곡목 확인 필요"}
+2. 사용매체: ${song.medium}
+3. 악기/편성: ${song.instrument}
+4. 편곡 여부: ${song.isArranged ? "예" : "아니오"}
+5. 가사 수록 여부: ${song.hasLyrics ? "예" : "아니오"}
+6. 판매 여부 및 판매가: ${song.isCommercial ? `판매, ${formatNumber(song.price)}원` : "비판매"}
+7. 제작수량/배포지역: ${formatNumber(song.quantity)}부, ${song.region || "확인 필요"}
+8. 총수록곡수/전체지면수/음악지면수: ${formatNumber(song.totalSongs)}곡 / ${formatNumber(song.totalPages)}쪽 / ${formatNumber(song.musicPages)}쪽
+9. 검토 중인 서류: ${docs.join(", ")}
+
+이용허락 신청 가능 여부, 산정 기준, 추가로 제출해야 할 서류를 안내 부탁드립니다.
+
+감사합니다.`;
+    }
+
+    function formatNumber(value) {
+      const number = Number(value || 0);
+      return Number.isFinite(number) ? number.toLocaleString("ko-KR") : "0";
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function render() {
+      const project = getActiveProject();
+      if (!selectedSongId && project.songs.length) selectedSongId = project.songs[0].id;
+      if (selectedSongId && !project.songs.some(song => song.id === selectedSongId)) {
+        selectedSongId = project.songs[0]?.id || null;
+      }
+
+      el.projectTitle.textContent = project.name;
+      renderProjects();
+      renderSongs();
+      renderResults();
+      renderTable();
+      renderMetrics();
+      saveState();
+    }
+
+    function renderProjects() {
+      el.projectList.innerHTML = state.projects.map(project => `
+        <button class="project-item ${project.id === activeProjectId ? "active" : ""}" type="button" data-project-id="${project.id}">
+          <strong>${escapeHtml(project.name)}</strong>
+          <span>${project.songs.length}곡 · ${new Date(project.createdAt).toLocaleDateString("ko-KR")}</span>
+        </button>
+      `).join("");
+
+      el.projectList.querySelectorAll("[data-project-id]").forEach(button => {
+        button.addEventListener("click", () => {
+          activeProjectId = button.dataset.projectId;
+          selectedSongId = getActiveProject().songs[0]?.id || null;
+          clearForm();
+          render();
+        });
+      });
+    }
+
+    function renderSongs() {
+      const project = getActiveProject();
+      if (!project.songs.length) {
+        el.songList.innerHTML = `<div class="empty">아직 저장된 곡이 없습니다.<br>왼쪽 입력 영역에서 첫 곡을 추가하세요.</div>`;
+        return;
+      }
+
+      el.songList.innerHTML = project.songs.map(song => {
+        const classification = classifySong(song);
+        return `
+          <div class="song-card ${song.id === selectedSongId ? "active" : ""}">
+            <button type="button" data-song-id="${song.id}">
+              <p class="song-title">${escapeHtml(song.title || "곡목 미입력")}</p>
+              <div class="song-meta">
+                <span class="chip risk-${classification.risk}">${classification.risk}단계</span>
+                <span class="chip">${escapeHtml(classification.organization)}</span>
+                <span class="chip status">${escapeHtml(song.status)}</span>
+              </div>
+            </button>
+            <button class="btn icon" type="button" data-edit-id="${song.id}" title="수정">✎</button>
+          </div>
+        `;
+      }).join("");
+
+      el.songList.querySelectorAll("[data-song-id]").forEach(button => {
+        button.addEventListener("click", () => {
+          selectedSongId = button.dataset.songId;
+          render();
+        });
+      });
+
+      el.songList.querySelectorAll("[data-edit-id]").forEach(button => {
+        button.addEventListener("click", () => {
+          selectedSongId = button.dataset.editId;
+          fillForm(getSelectedSong());
+          render();
+        });
+      });
+    }
+
+    function renderResults() {
+      const song = getSelectedSong();
+      if (!song) {
+        el.resultArea.innerHTML = `<div class="empty">곡을 선택하면 자동 생성 결과가 표시됩니다.<br>모든 결과에는 검토용 초안 및 면책문구가 포함됩니다.</div>`;
+        return;
+      }
+
+      const classification = classifySong(song);
+      const docs = selectDocuments(song, classification);
+      const draft = createDraft(song, classification, docs);
+      const email = createEmail(song, classification, docs);
+
+      el.resultArea.innerHTML = `
+        <div class="result-layout">
+          <div>
+            <div class="result-box">
+              <h4>분류 결과</h4>
+              <div class="result-content">
+                <p><strong>관리단체:</strong> ${escapeHtml(classification.organization)}</p>
+                <p><strong>위험등급:</strong> <span class="chip risk-${classification.risk}">${escapeHtml(classification.riskLabel)}</span></p>
+                <p><strong>분류 근거:</strong> ${escapeHtml(classification.reasons.join(", ") || "입력값 기준 자동 분류")}</p>
+              </div>
+            </div>
+            <div class="result-box" style="margin-top:14px;">
+              <h4>필요 서류 자동 선택</h4>
+              <div class="result-content">
+                <ul class="doc-list">${docs.map(doc => `<li>${escapeHtml(doc)}</li>`).join("")}</ul>
+              </div>
+            </div>
+            <div class="notice">
+              본 결과는 법적 확정 판단이 아니라 실무 검토 보조자료입니다. “저작권 없음”으로 단정하지 않고 공유저작물 가능성 또는 확인 필요로 표시합니다. 서명, 인감, 신분증, 위임장은 사용자가 직접 처리해야 합니다.
+            </div>
+          </div>
+          <div>
+            <div class="result-box">
+              <h4>서식 초안 자동 생성</h4>
+              <div class="result-content"><div class="draft">${escapeHtml(draft)}</div></div>
+            </div>
+            <div class="result-box" style="margin-top:14px;">
+              <h4>KOMCA/KOSCAP/권리자 문의 메일</h4>
+              <div class="result-content"><div class="draft">${escapeHtml(email)}</div></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTable() {
+      const project = getActiveProject();
+      if (!project.songs.length) {
+        el.rightsTable.innerHTML = `<tr><td colspan="6">저장된 권리관리표가 없습니다.</td></tr>`;
+        return;
+      }
+
+      el.rightsTable.innerHTML = project.songs.map(song => {
+        const classification = classifySong(song);
+        const docs = selectDocuments(song, classification);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(song.title || "곡목 미입력")}</strong></td>
+            <td>${escapeHtml(song.medium)} · ${escapeHtml(song.instrument)} · ${song.isArranged ? "편곡" : "원곡"} · ${song.hasLyrics ? "가사 수록" : "가사 미수록"}</td>
+            <td>${escapeHtml(classification.organization)}</td>
+            <td><span class="chip risk-${classification.risk}">${classification.risk}단계</span></td>
+            <td>${escapeHtml(docs.join(", "))}</td>
+            <td>${escapeHtml(song.status)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderMetrics() {
+      const songs = getActiveProject().songs;
+      const classifications = songs.map(classifySong);
+      const docCount = songs.reduce((count, song, index) => count + selectDocuments(song, classifications[index]).length, 0);
+      el.metricSongs.textContent = songs.length;
+      el.metricHighRisk.textContent = classifications.filter(item => item.risk >= 5).length;
+      el.metricReview.textContent = classifications.filter(item => item.risk >= 3).length;
+      el.metricDocs.textContent = docCount;
+    }
+
+    function getSelectedSong() {
+      return getActiveProject().songs.find(song => song.id === selectedSongId);
+    }
+
+    function getFormData() {
+      return {
+        id: document.getElementById("songId").value || createId("song"),
+        title: document.getElementById("title").value.trim(),
+        medium: document.getElementById("medium").value,
+        instrument: document.getElementById("instrument").value,
+        isArranged: document.getElementById("isArranged").checked,
+        hasLyrics: document.getElementById("hasLyrics").checked,
+        isCommercial: document.getElementById("isCommercial").checked,
+        region: document.getElementById("region").value.trim(),
+        quantity: Number(document.getElementById("quantity").value || 0),
+        price: Number(document.getElementById("price").value || 0),
+        totalSongs: Number(document.getElementById("totalSongs").value || 0),
+        totalPages: Number(document.getElementById("totalPages").value || 0),
+        musicPages: Number(document.getElementById("musicPages").value || 0),
+        organization: document.getElementById("organization").value,
+        status: document.getElementById("status").value,
+        notes: document.getElementById("notes").value.trim(),
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function fillForm(song) {
+      if (!song) return;
+      document.getElementById("songId").value = song.id;
+      document.getElementById("title").value = song.title || "";
+      document.getElementById("medium").value = song.medium || "종이책";
+      document.getElementById("instrument").value = song.instrument || "가야금";
+      document.getElementById("isArranged").checked = Boolean(song.isArranged);
+      document.getElementById("hasLyrics").checked = Boolean(song.hasLyrics);
+      document.getElementById("isCommercial").checked = Boolean(song.isCommercial);
+      document.getElementById("region").value = song.region || "대한민국";
+      document.getElementById("quantity").value = song.quantity ?? 500;
+      document.getElementById("price").value = song.price ?? 15000;
+      document.getElementById("totalSongs").value = song.totalSongs ?? 20;
+      document.getElementById("totalPages").value = song.totalPages ?? 120;
+      document.getElementById("musicPages").value = song.musicPages ?? 80;
+      document.getElementById("organization").value = song.organization || "auto";
+      document.getElementById("status").value = song.status || "초안";
+      document.getElementById("notes").value = song.notes || "";
+    }
+
+    function clearForm() {
+      document.getElementById("songId").value = "";
+      el.form.reset();
+      document.getElementById("region").value = "대한민국";
+      document.getElementById("quantity").value = 500;
+      document.getElementById("price").value = 15000;
+      document.getElementById("totalSongs").value = 20;
+      document.getElementById("totalPages").value = 120;
+      document.getElementById("musicPages").value = 80;
+      document.getElementById("organization").value = "auto";
+      document.getElementById("status").value = "초안";
+    }
+
+    function buildExportText() {
+      const project = getActiveProject();
+      const rows = project.songs.map(song => {
+        const classification = classifySong(song);
+        const docs = selectDocuments(song, classification);
+        return `${createDraft(song, classification, docs)}
+
+${createEmail(song, classification, docs)}`;
+      }).join("\n\n----------------------------------------\n\n");
+
+      return `[검토용 초안] ${project.name}
+생성일: ${new Date().toLocaleString("ko-KR")}
+
+본 문서는 법적 확정 판단이 아니라 실무 검토 보조자료입니다. 공유저작물 여부는 확정하지 않으며, 서명, 인감, 신분증, 위임장은 사용자가 직접 처리해야 합니다.
+
+${rows || "저장된 곡이 없습니다."}`;
+    }
+
+    async function copyResults() {
+      const text = buildExportText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("결과가 클립보드에 복사되었습니다.");
+      } catch (error) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        textarea.remove();
+        showToast("결과가 복사되었습니다.");
+      }
+    }
+
+    function downloadDraft() {
+      const project = getActiveProject();
+      const blob = new Blob([buildExportText()], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${project.name.replace(/[\\/:*?"<>|]/g, "_")}_검토용_초안.txt`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      showToast("검토용 초안 파일을 생성했습니다.");
+    }
+
+    function showToast(message) {
+      el.toast.textContent = message;
+      el.toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => el.toast.classList.remove("show"), 2200);
+    }
+
+    document.getElementById("newProjectBtn").addEventListener("click", () => {
+      const name = prompt("새 프로젝트명을 입력하세요.", "새 악보 클리어런스 프로젝트");
+      if (!name) return;
+      const project = createProject(name.trim(), []);
+      state.projects.unshift(project);
+      activeProjectId = project.id;
+      selectedSongId = null;
+      clearForm();
+      render();
+      showToast("새 프로젝트가 생성되었습니다.");
+    });
+
+    document.getElementById("seedBtn").addEventListener("click", () => {
+      const project = getActiveProject();
+      project.songs = makeSampleSongs();
+      selectedSongId = project.songs[0]?.id || null;
+      clearForm();
+      render();
+      showToast("샘플 데이터를 불러왔습니다.");
+    });
+
+    document.getElementById("clearFormBtn").addEventListener("click", () => {
+      clearForm();
+      showToast("입력 폼을 초기화했습니다.");
+    });
+
+    document.getElementById("deleteSongBtn").addEventListener("click", () => {
+      const project = getActiveProject();
+      if (!selectedSongId) return showToast("삭제할 곡을 선택하세요.");
+      const song = getSelectedSong();
+      if (!confirm(`"${song?.title || "선택 곡"}"을 삭제할까요?`)) return;
+      project.songs = project.songs.filter(item => item.id !== selectedSongId);
+      selectedSongId = project.songs[0]?.id || null;
+      clearForm();
+      render();
+      showToast("선택한 곡을 삭제했습니다.");
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", copyResults);
+    document.getElementById("downloadBtn").addEventListener("click", downloadDraft);
+
+    el.form.addEventListener("submit", event => {
+      event.preventDefault();
+      const data = getFormData();
+      if (!data.title) {
+        showToast("곡목을 입력하세요.");
+        return;
+      }
+
+      const project = getActiveProject();
+      const index = project.songs.findIndex(song => song.id === data.id);
+      if (index >= 0) {
+        project.songs[index] = { ...project.songs[index], ...data };
+      } else {
+        project.songs.unshift(data);
+      }
+      selectedSongId = data.id;
+      clearForm();
+      render();
+      showToast("곡별 권리관리표를 저장했습니다.");
+    });
+
+    render();
+  </script>
+</body>
+</html>
