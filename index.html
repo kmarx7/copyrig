@@ -723,11 +723,19 @@
                 <label for="organization">관리단체</label>
                 <select id="organization">
                   <option value="auto">자동 분류</option>
-                  <option>KOMCA</option>
-                  <option>KOSCAP</option>
+                  <option value="KOMCA">KOMCA / 한국음악저작권협회</option>
+                  <option value="KOSCAP">KOSCAP / 함께하는음악저작인협회</option>
                   <option>공유저작물 추정</option>
                   <option>해외 퍼블리셔 확인 필요</option>
                   <option>곡 특정 필요</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="licenseUse">서식 이용 방식</label>
+                <select id="licenseUse">
+                  <option value="original">원곡 사용</option>
+                  <option value="arrangement">편곡 사용</option>
+                  <option value="arrangementRegistration">편곡물 저작권 등록</option>
                 </select>
               </div>
               <div class="field">
@@ -858,6 +866,7 @@
         totalPages: 120,
         musicPages: 80,
         organization: "auto",
+        licenseUse: "original",
         status: "초안",
         notes: "",
         createdAt: new Date().toISOString(),
@@ -899,6 +908,7 @@
       return sampleSongs.map((song, index) => defaultSong({
         ...song,
         id: createId("song"),
+        licenseUse: song.isArranged ? "arrangement" : "original",
         region: song.organization.includes("해외") ? "대한민국 및 온라인" : "대한민국",
         quantity: [1000, 500, 300, 200, 800][index],
         price: [18000, 15000, 12000, 0, 22000][index],
@@ -957,7 +967,7 @@
         if (organization === "공유저작물 추정") risk = Math.min(risk, song.isArranged || song.hasLyrics ? 2 : 1);
       }
 
-      if ((song.isArranged || song.hasLyrics) && risk < 5) {
+      if (!known && (song.isArranged || song.hasLyrics) && risk < 5) {
         risk = Math.max(risk, organization === "공유저작물 추정" ? 2 : risk);
         reasons.push("가사·번안·편곡 확인 필요");
       }
@@ -987,17 +997,18 @@
     function selectDocuments(song, classification) {
       const docs = [];
       const org = classification.organization;
+      const licenseUse = song.licenseUse || (song.isArranged ? "arrangement" : "original");
       const isAdditional = Number(song.quantity) > 1000 || /추가|증쇄|재판/.test(song.notes || "");
 
       if (org === "KOMCA") {
         if (isAdditional) docs.push("복제출판 추가 사용 신청서");
-        docs.push("이용허락신청서", "서약서");
-        if (song.isArranged) docs.push("저작인격권 동의서");
-        if (song.isArranged && /등록|편곡물/.test(song.notes || "")) docs.push("개작동의서");
+        docs.push("이용허락신청서식", "서약서");
+        if (licenseUse === "arrangement" || licenseUse === "arrangementRegistration") docs.push("저작인격권동의서");
+        if (licenseUse === "arrangementRegistration") docs.push("개작동의서");
       } else if (org === "KOSCAP") {
         if (isAdditional) docs.push("출판물 추가 사용 신청서");
         docs.push("출판사용신청서");
-        if (song.isArranged) docs.push("개작동의서");
+        if (licenseUse === "arrangement" || licenseUse === "arrangementRegistration") docs.push("개작동의서");
       } else if (org === "공유저작물 추정") {
         docs.push("출처 확인 기록서");
       } else if (org === "해외 퍼블리셔 확인 필요") {
@@ -1010,6 +1021,27 @@
       if (song.medium === "영상강의") docs.push("영상 이용 범위 확인서");
       if (song.medium === "공연") docs.push("공연 이용 조건 확인서");
       return [...new Set(docs)];
+    }
+
+    function getLicenseUseLabel(song) {
+      return {
+        original: "원곡 사용",
+        arrangement: "편곡 사용",
+        arrangementRegistration: "편곡물 저작권 등록"
+      }[song.licenseUse || (song.isArranged ? "arrangement" : "original")] || "원곡 사용";
+    }
+
+    function getContactInfo(classification) {
+      if (classification.organization === "KOMCA") {
+        return "한음저협 (이용허락-출판) 02-2660-0528";
+      }
+      if (classification.organization === "KOSCAP") {
+        return "함저협 (복제) mech@koscap.or.kr";
+      }
+      if (classification.organization === "해외 퍼블리셔 확인 필요") {
+        return "해외 퍼블리셔 또는 원권리자 라이선싱 부서 확인 필요";
+      }
+      return "관리단체 또는 권리자 특정 후 연락처 확인 필요";
     }
 
     function createDraft(song, classification, docs) {
@@ -1025,6 +1057,7 @@
 사용매체: ${song.medium}
 악기: ${song.instrument}
 이용조건: ${flags}
+서식 이용 방식: ${getLicenseUseLabel(song)}
 배포지역: ${song.region || "확인 필요"}
 제작수량: ${formatNumber(song.quantity)}부
 판매가: ${formatNumber(song.price)}원
@@ -1038,6 +1071,9 @@
 
 필요 서류:
 ${docs.map(doc => `- ${doc}`).join("\n")}
+
+협회 부서 연락처:
+${getContactInfo(classification)}
 
 진행 상태: ${song.status}
 메모: ${song.notes || "없음"}
@@ -1062,11 +1098,13 @@ ${docs.map(doc => `- ${doc}`).join("\n")}
 2. 사용매체: ${song.medium}
 3. 악기/편성: ${song.instrument}
 4. 편곡 여부: ${song.isArranged ? "예" : "아니오"}
-5. 가사 수록 여부: ${song.hasLyrics ? "예" : "아니오"}
-6. 판매 여부 및 판매가: ${song.isCommercial ? `판매, ${formatNumber(song.price)}원` : "비판매"}
-7. 제작수량/배포지역: ${formatNumber(song.quantity)}부, ${song.region || "확인 필요"}
-8. 총수록곡수/전체지면수/음악지면수: ${formatNumber(song.totalSongs)}곡 / ${formatNumber(song.totalPages)}쪽 / ${formatNumber(song.musicPages)}쪽
-9. 검토 중인 서류: ${docs.join(", ")}
+5. 서식 이용 방식: ${getLicenseUseLabel(song)}
+6. 가사 수록 여부: ${song.hasLyrics ? "예" : "아니오"}
+7. 판매 여부 및 판매가: ${song.isCommercial ? `판매, ${formatNumber(song.price)}원` : "비판매"}
+8. 제작수량/배포지역: ${formatNumber(song.quantity)}부, ${song.region || "확인 필요"}
+9. 총수록곡수/전체지면수/음악지면수: ${formatNumber(song.totalSongs)}곡 / ${formatNumber(song.totalPages)}쪽 / ${formatNumber(song.musicPages)}쪽
+10. 검토 중인 서류: ${docs.join(", ")}
+11. 참고 연락처: ${getContactInfo(classification)}
 
 이용허락 신청 가능 여부, 산정 기준, 추가로 제출해야 할 서류를 안내 부탁드립니다.
 
@@ -1190,6 +1228,13 @@ ${docs.map(doc => `- ${doc}`).join("\n")}
                 <ul class="doc-list">${docs.map(doc => `<li>${escapeHtml(doc)}</li>`).join("")}</ul>
               </div>
             </div>
+            <div class="result-box" style="margin-top:14px;">
+              <h4>협회 부서 연락처</h4>
+              <div class="result-content">
+                <p><strong>서식 이용 방식:</strong> ${escapeHtml(getLicenseUseLabel(song))}</p>
+                <p>${escapeHtml(getContactInfo(classification))}</p>
+              </div>
+            </div>
             <div class="notice">
               본 결과는 법적 확정 판단이 아니라 실무 검토 보조자료입니다. “저작권 없음”으로 단정하지 않고 공유저작물 가능성 또는 확인 필요로 표시합니다. 서명, 인감, 신분증, 위임장은 사용자가 직접 처리해야 합니다.
             </div>
@@ -1221,7 +1266,7 @@ ${docs.map(doc => `- ${doc}`).join("\n")}
         return `
           <tr>
             <td><strong>${escapeHtml(song.title || "곡목 미입력")}</strong></td>
-            <td>${escapeHtml(song.medium)} · ${escapeHtml(song.instrument)} · ${song.isArranged ? "편곡" : "원곡"} · ${song.hasLyrics ? "가사 수록" : "가사 미수록"}</td>
+            <td>${escapeHtml(song.medium)} · ${escapeHtml(song.instrument)} · ${escapeHtml(getLicenseUseLabel(song))} · ${song.hasLyrics ? "가사 수록" : "가사 미수록"}</td>
             <td>${escapeHtml(classification.organization)}</td>
             <td><span class="chip risk-${classification.risk}">${classification.risk}단계</span></td>
             <td>${escapeHtml(docs.join(", "))}</td>
@@ -1261,6 +1306,7 @@ ${docs.map(doc => `- ${doc}`).join("\n")}
         totalPages: Number(document.getElementById("totalPages").value || 0),
         musicPages: Number(document.getElementById("musicPages").value || 0),
         organization: document.getElementById("organization").value,
+        licenseUse: document.getElementById("licenseUse").value,
         status: document.getElementById("status").value,
         notes: document.getElementById("notes").value.trim(),
         createdAt: new Date().toISOString()
@@ -1283,6 +1329,7 @@ ${docs.map(doc => `- ${doc}`).join("\n")}
       document.getElementById("totalPages").value = song.totalPages ?? 120;
       document.getElementById("musicPages").value = song.musicPages ?? 80;
       document.getElementById("organization").value = song.organization || "auto";
+      document.getElementById("licenseUse").value = song.licenseUse || (song.isArranged ? "arrangement" : "original");
       document.getElementById("status").value = song.status || "초안";
       document.getElementById("notes").value = song.notes || "";
     }
@@ -1297,6 +1344,7 @@ ${docs.map(doc => `- ${doc}`).join("\n")}
       document.getElementById("totalPages").value = 120;
       document.getElementById("musicPages").value = 80;
       document.getElementById("organization").value = "auto";
+      document.getElementById("licenseUse").value = "original";
       document.getElementById("status").value = "초안";
     }
 
@@ -1379,6 +1427,16 @@ ${rows || "저장된 곡이 없습니다."}`;
     document.getElementById("clearFormBtn").addEventListener("click", () => {
       clearForm();
       showToast("입력 폼을 초기화했습니다.");
+    });
+
+    document.getElementById("licenseUse").addEventListener("change", event => {
+      document.getElementById("isArranged").checked = event.target.value !== "original";
+    });
+
+    document.getElementById("isArranged").addEventListener("change", event => {
+      const licenseUse = document.getElementById("licenseUse");
+      if (!event.target.checked && licenseUse.value !== "original") licenseUse.value = "original";
+      if (event.target.checked && licenseUse.value === "original") licenseUse.value = "arrangement";
     });
 
     document.getElementById("deleteSongBtn").addEventListener("click", () => {
